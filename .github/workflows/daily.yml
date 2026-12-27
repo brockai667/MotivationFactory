@@ -6,7 +6,7 @@ name: BrainHeist Publish
 
 on:
   schedule:
-    - cron: "52 19 * * *"  # 20:52 SK vecer vopred (cron meska 4-6 h) -> video v TikTok appke do 10:00 SK; YT/IG slot ostava 15:xx SK
+    - cron: "52 11 * * *"  # DEN DOPREDU (user 27. 12.): 12:52 SK + meskanie cronu (do 6 h) -> v TikTok appke davno pred nocnym nahravanim o 4:00; YT/IG slot ostava 15:xx SK
   workflow_dispatch: {}
 
 permissions:
