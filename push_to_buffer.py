@@ -340,6 +340,29 @@ def host_thumbnail(cfg, jpg):
         return None
 
 
+def hosted_url(name):
+    """URL uz nahrateho videa v release 'media' (doposielanie), inak None. Znova sa NEnahrava:
+    nove created_at by zo stareho videa spravilo v tiktok-drop najnovsie a appka by nove preskocila."""
+    repo = os.environ.get("GH_REPO") or os.environ.get("GITHUB_REPOSITORY")
+    if not repo:
+        return None
+    url = f"https://github.com/{repo}/releases/download/media/{name}"
+    try:
+        return url if requests.head(url, allow_redirects=True, timeout=30).status_code == 200 else None
+    except requests.RequestException:
+        return None
+
+
+def pick_todo(all_videos, pushed, target_services, n):
+    """(rozposlane, nove). Rozposlane = uz vyslo na YT/IG, ale niektora sluzba zlyhala (napr. odpojeny
+    Instagram v Bufferi): najviac 1 na beh a NIKDY neblokuje nove videa. Samotny 'tiktok' sa neberie ako
+    odoslane (len sa oznacuje, video ide cez appku)."""
+    missing = [v for v in all_videos if not target_services.issubset(set(pushed.get(v, [])))]
+    partial = [v for v in missing if set(pushed.get(v, [])) - {"tiktok"}]
+    fresh = [v for v in missing if v not in partial]
+    return partial[:1], fresh[:n]
+
+
 def host_video(cfg, path):
     """Primarne GitHub Releases (zadarmo, neobmedzeny bandwidth); fallback Cloudinary ak by zlyhal."""
     try:
@@ -380,8 +403,8 @@ def main():
         print("Ziadne videa (output/ neexistuje - banka nemala nove temy?) - preskakujem push."); return
     all_videos = sorted(f for f in os.listdir(out_dir) if f.endswith(".mp4"))
     # video treba spracovat, kym nie je odoslane na VSETKY cielove sluzby
-    todo = [v for v in all_videos
-            if not target_services.issubset(set(pushed.get(v, [])))][:n]
+    partial, fresh = pick_todo(all_videos, pushed, target_services, n)
+    todo = partial + fresh
     if not todo:
         print("Ziadne nove videa na odoslanie."); return
     print(f"Na odoslanie: {len(todo)} videi -> {len(targets)} kanalov.")
@@ -392,7 +415,9 @@ def main():
             print(f"  (dry-run) {v} -> chyba: {', '.join(pend)}")
         return
 
-    slots = next_slots(len(todo))  # casy publikovania (s jitterom) - i-te video -> i-ty slot
+    # kazde nove video ma vlastny slot; doposielane ide v case prveho (na inu sluzbu, slot nemina)
+    slots = next_slots(max(1, len(fresh)))
+    slots = slots[:1] * len(partial) + slots
     tiktok_per_run = int(cfg.get("tiktok_per_run", 10**9))  # limit TikTok postov/beh (warm-up novych uctov); default bez limitu
     tiktok_done = 0
     for i, vid in enumerate(todo):
@@ -407,11 +432,11 @@ def main():
         yt_title = (title + " #shorts")[:100]
         print(f"\n=== {vid} ===  (cas {due}; chyba: {', '.join(c['service'] for c in pending)})")
         print("  nahravam video (GitHub Release / Cloudinary)...")
-        url = host_video(cfg, mp4)
+        url = (hosted_url(vid) if vid in partial else None) or host_video(cfg, mp4)
         jpg = mp4[:-4] + ".jpg"          # <slug>.jpg -> 'thumbs' release pre YT custom thumbnail
         if not os.path.exists(jpg):
             pick_clean_frame(mp4, jpg)   # riddle videa thumbnail nemaju -> vyrob z cisteho framu
-        if os.path.exists(jpg):
+        if os.path.exists(jpg) and vid not in partial:
             host_thumbnail(cfg, jpg)
         for c in pending:
             svc = c["service"].lower()
