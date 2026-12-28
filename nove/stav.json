@@ -1,8 +1,23 @@
 {
  "fronta": [
-  "ring-001-last-ring",
   "ring-002-two-balls",
   "ring-003-string-art"
  ],
- "vydane": []
+ "vydane": [
+  {
+   "slug": "ring-001-last-ring",
+   "den": "2026-12-29",
+   "due": "2026-12-29T15:17:00+01:00",
+   "titulok": "The Last Ring Holds On",
+   "popis": "One ball breaks out, ring by ring. Every bounce plays the next note.\nTune: Ode to Joy by Beethoven.\n#satisfying #music #beethoven",
+   "video": "https://github.com/brockai667/MotivationFactory/releases/download/media/ring-001-last-ring.mp4",
+   "sluzby": {
+    "instagram": "6b32d0b2342c77b88154cd7d"
+   },
+   "pokusy": 1,
+   "chyby": {
+    "youtube": "You have already scheduled the maximum number of posts YouTube allows in a day (0). Please consider scheduling this post for another day."
+   }
+  }
+ ]
 }
