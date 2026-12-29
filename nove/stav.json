@@ -1,7 +1,10 @@
 {
  "fronta": [
-  "ring-002-two-balls",
-  "ring-003-string-art"
+  "ring-003-string-art",
+  "ring-004-auld-lang-syne",
+  "ring-005-twinkle-shapes",
+  "ring-006-can-can-split",
+  "ring-007-jesu-threads"
  ],
  "vydane": [
   {
@@ -16,8 +19,22 @@
    },
    "pokusy": {},
    "chyby": {
-    "youtube": "You have already scheduled the maximum number of posts YouTube allows in a day (0). Please consider scheduling this post for another day."
+    "youtube": "You have already scheduled the maximum number of posts YouTube allows in a day (1). Please consider scheduling this post for another day."
    }
+  },
+  {
+   "slug": "ring-002-two-balls",
+   "den": "2026-12-30",
+   "due": "2026-12-30T09:29:00+01:00",
+   "titulok": "One Ball, Then Two",
+   "popis": "Break a ring and the ball splits, up to four balls.\nEvery bounce plays the next note of Für Elise by Beethoven.\n#satisfying #music #furelise",
+   "video": "https://github.com/brockai667/MotivationFactory/releases/download/media/ring-002-two-balls.mp4",
+   "sluzby": {
+    "youtube": "6b336d0b13c76ae0622ec5fc",
+    "instagram": "6b336d0b7cf40506c889490b"
+   },
+   "chyby": {},
+   "pokusy": {}
   }
  ]
 }
