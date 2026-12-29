@@ -61,14 +61,18 @@ def picture(ep, out, procs):
 
 
 # ------------------------------------------------------------------ last checks on the finished file
-def limits(f):
-    """the shared limits of all channels (stricter than check.py)"""
-    d = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,codec_name,r_frame_rate,sample_rate,channels:format=bit_rate,duration",
+def limits(f, n):
+    """the shared limits of all channels (stricter than check.py); n = how many frames were drawn"""
+    d = json.loads(subprocess.run(["ffprobe", "-v", "error", "-count_packets", "-show_entries",
+                                   "stream=codec_type,codec_name,r_frame_rate,sample_rate,channels,nb_read_packets,duration:format=bit_rate,duration",
                                    "-of", "json", str(f)], capture_output=True, text=True).stdout)
     v = next(s for s in d["streams"] if s["codec_type"] == "video"); a = next(s for s in d["streams"] if s["codec_type"] == "audio")
     mbit = int(d["format"]["bit_rate"]) / 1e6; I, tp = zvuk.loudness(f)
     head = open(f, "rb").read(4096)
-    rows = [("fps", v["r_frame_rate"], v["r_frame_rate"] == f"{FPS}/1", f"{FPS}/1"), ("Mbit/s", round(mbit, 2), mbit <= 20, "<= 20"),
+    rows = [("fps", v["r_frame_rate"], v["r_frame_rate"] == f"{FPS}/1", f"{FPS}/1"),
+            ("every drawn frame is in the file", int(v["nb_read_packets"]), int(v["nb_read_packets"]) == n, f"{n}, else the loop jumps"),
+            ("sound as long as the picture", round(float(a["duration"]), 3), abs(float(a["duration"]) - n / FPS) < 0.003, f"{n / FPS:.3f} s"),
+            ("Mbit/s", round(mbit, 2), mbit <= 20, "<= 20"),
             ("audio", f"{a['codec_name']} {a['sample_rate']} {a['channels']}", (a["codec_name"], a["sample_rate"], a["channels"]) == ("aac", "48000", 2), "aac 48000 2"),
             ("LUFS", I, -16.0 <= I <= -14.0, "-16 to -14"), ("true peak dB", tp, tp <= -1.5, "<= -1.5"),
             ("faststart", b"moov" in head, b"moov" in head, "yes")]
@@ -115,8 +119,9 @@ def main():
         t1 = time.time(); pic = out / f"{a.slug}-obraz.mp4"
         n = picture(ep, pic, a.procs)
         print(f"picture: {n} frames in {time.time() - t1:.0f} s with {a.procs} workers", flush=True)
+        # no -shortest here: picture and sound are equally long, and with it older ffmpeg versions drop the last frames of the loop
         run("ffmpeg", "-v", "error", "-y", "-i", pic, "-i", wav, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
-            "-shortest", "-movflags", "+faststart", mp4)
+            "-movflags", "+faststart", mp4)
         pic.unlink()
     # 4. is the tune really in the finished file?
     share, miss = zvuk.heard(src, events, ep["plan"]["C"])
@@ -129,7 +134,7 @@ def main():
         run("ffmpeg", "-v", "error", "-y", "-i", mp4, "-frames:v", "1", "-update", "1",
             "-vf", f"fps={32 / ep['plan']['C']:.6f},scale=240:-2:out_color_matrix=bt601:out_range=pc,tile=8x4:padding=4", "-q:v", "3", out / f"{a.slug}-prehlad.jpg")
         (out / f"{a.slug}-stopa.txt").write_text(kontrola.fingerprint(ep) + "\n", encoding="utf-8", newline="\n")
-        for r in limits(mp4):
+        for r in limits(mp4, n):
             row(*r)
         # 5. the gate of the format
         r = subprocess.run([sys.executable, "-X", "utf8", str(HERE / "lopticka" / "check.py"), str(mp4), "--kind", "trance", "--min", "24", "--max", "34",
