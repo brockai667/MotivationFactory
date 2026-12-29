@@ -1,6 +1,6 @@
 """Checks an episode file without trusting the planner: replays all flights and compares them with the walls and the score.
 Shares no code with plan.py."""
-import hashlib, json, math, re
+import hashlib, json, math, re, unicodedata
 import numpy as np
 import noty
 from palety import PALETTES
@@ -173,6 +173,11 @@ def fingerprint(ep):
     return hashlib.sha256(";".join(q).encode()).hexdigest()[:16]
 
 
+def plain(s):
+    """lower case without accents"""
+    return unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode().lower()
+
+
 def check_all(folder):
     """every episode file: plan, texts, and the rules between neighbours. -> number of problems"""
     eps = [json.loads(f.read_text(encoding="utf-8")) for f in sorted(folder.glob("*.json"))]; bad = 0
@@ -202,6 +207,10 @@ def check_all(folder):
         if t.lower() in titles or c.lower() in caps:
             no(s, "text used before")
         titles[t.lower()] = caps[c.lower()] = s
+        tune = noty.T[e["melody"]]; said = plain(c.rsplit("Tune: ", 1)[-1])
+        who = "old" if tune["by"].startswith("an old") else plain(tune["by"].replace(" II", "").split()[-1])
+        if "Tune: " not in c or who not in said or not any(w in said for w in re.findall(r"[a-z]{3,}", plain(tune["title"]).replace("the ", ""))):
+            no(s, f"the caption does not name the tune: {tune['title']}, {tune['by']}")
         if not 3 <= len(tags) <= 5 or not all(re.fullmatch(r"#[a-z0-9]+", x) for x in tags):
             no(s, f"hashtags {tags}")
         if i:

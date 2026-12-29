@@ -1,7 +1,7 @@
 {
  "slug": "ring-006-can-can-split",
- "title": "Every Ring Sets Free One More Ball",
- "caption": "One ball becomes four, and they share the tune between them.\nTune: Can-Can by Offenbach.",
+ "title": "Every Ring Sets One More Ball Free",
+ "caption": "Break a ring, get another ball. By the end four of them play the tune together.\nTune: Can-Can by Offenbach.",
  "tags": "#satisfying #cancan #marimba",
  "mechanic": "split",
  "melody": "cancan",
@@ -9,7 +9,9 @@
  "instrument": "marimba",
  "seed": 1,
  "opts": {},
- "score": {},
+ "score": {
+  "semis": 2
+ },
  "plan": {
   "C": 25.1,
   "T": 23.2548,

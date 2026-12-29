@@ -67,9 +67,12 @@ def arc(core, ca, glow, RR, TH, cx, cy, R, mid, span, hw, col, alpha, gs, hot, f
             w = hw + widen * lit
             if look == 1 or look == 3:
                 st = TAU / nper
-                c = math.floor(d / st + 0.5) * st
-                m = abs(d - c) * R
-                if not full and abs(c) + 0.5 * st > half:
+                c = math.floor(d / st + 0.5)
+                if not full:                   # beyond the end of the ring the last bead still gives its light
+                    q = math.floor((half - 0.5 * st) / st)
+                    c = min(max(c, -q), q)
+                m = abs(d - c * st) * R
+                if m > reach:
                     continue
                 if look == 1:
                     dist = math.sqrt(dr * dr + m * m)
@@ -243,6 +246,26 @@ def bricks(core, ca, glow, RR, TH, cx, cy, R, hw, n, ang, al, light, cols, gs, s
 
 
 @nb.njit(cache=True, fastmath=True)
+def poly_fill(base, cx, cy, R, n, a, col, alpha):
+    """flat filled polygon with distance R from its centre to its sides"""
+    co = np.empty(n); si = np.empty(n)
+    for j in range(n):
+        co[j] = math.cos(a + j * TAU / n); si[j] = math.sin(a + j * TAU / n)
+    pad = R / math.cos(math.pi / n) + 2
+    for y in range(max(int(cy - pad), 0), min(int(cy + pad) + 1, H)):
+        for x in range(max(int(cx - pad), 0), min(int(cx + pad) + 1, W)):
+            px = x + 0.5 - cx; py = y + 0.5 - cy; m = -1e9
+            for j in range(n):
+                d = px * co[j] + py * si[j]
+                if d > m:
+                    m = d
+            c = min(max(R - m + 0.5, 0.0), 1.0) * alpha
+            if c > 0:
+                for q in range(3):
+                    base[y, x, q] += (col[q] - base[y, x, q]) * c
+
+
+@nb.njit(cache=True, fastmath=True)
 def block(core, ca, glow, cx, cy, a, hl, hw, col, alpha, gs):
     """loose brick: turned rectangle with round corners"""
     rc = min(7.0, hw * 0.6); reach = 40.0 if gs > 0 else 0.0
@@ -315,7 +338,7 @@ class Scene:
         P = PALETTES[ep["palette"]]
         self.C, self.T, self.lead, self.g = p["C"], p["T"], p["lead"], p["g"]
         self.glow = P["glow"]; self.cols = [bgr(c) for c in P["rings"]]; self.ball = bgr(P["ball"]); self.trail = bgr(P["trail"])
-        self.look = LOOKS[o.get("look", "line")]
+        self.look = LOOKS[o.get("look", "dashes" if self.mech == "grow" else "line")]
         self.sys = p["sys"]; self.cuts = p.get("cuts", [0.0])
         self.notes = notes
         # background: a soft lift behind the shapes (or top to bottom), fixed grain against banding
@@ -333,7 +356,7 @@ class Scene:
         self.bg = (base + (lift - base) * k + noise * (1.2 / 255)).astype(np.float32)
         self.core = np.zeros((H, W, 3), np.float32); self.ca = np.zeros((H, W), np.float32)
         self.gl = np.zeros((H, W, 3), np.float32); self.cov = np.zeros((H, W), np.float32)
-        self.out = np.zeros((H, W, 3), np.uint8)
+        self.out = np.zeros((H, W, 3), np.uint8); self.base = self.bg.copy()
         for s in self.sys:
             s["walls"] = s.get("walls") or s.get("rings")
             for b in s["balls"]:
@@ -530,7 +553,7 @@ class Scene:
                         0.3 if self.glow else 0.0, 26.0)
                 continue
             fr = math.exp(-age / 0.07)
-            c = (col + (1 - col) * (0.8 * fr if self.glow else 0.0)).astype(np.float32)
+            c = (col + (self.ball - col) * (0.8 * fr if self.glow else 0.0)).astype(np.float32)
             px, py, a = x + vx * age, y + vy * age + fall * age * age, ang + spin * age
             if kind == 2:
                 block(core, ca, gl, px, py, a, hl * (1 - 0.25 * u), hw * (1 - 0.25 * u), c, (1 - u) ** 1.2, self.glow * (0.6 + fr))
@@ -573,7 +596,7 @@ class Scene:
                 arc(core, ca, gl, m[0], m[1], CX + s["c"][0], CY + s["c"][1], R, 0.0, TAU, 5.0 * (1 - u) + 0.6, self.col(len(s["walls"]) - 1, self.sys.index(s)),
                     0.7 * (1 - u) ** 1.5, self.glow * 0.8, 0.3 if self.glow else 0.0, z, 0, self.ball, 0.0, 0)
         tcol = self.trail if self.glow else (self.trail * 0.75 + 0.25 * self.bg[CY, CX])
-        compose(self.out, self.bg, core, ca, gl, self.cov, tcol.astype(np.float32), 0.25 * self.glow)
+        compose(self.out, self.fills(t) if self.mech == "shapes" else self.bg, core, ca, gl, self.cov, tcol.astype(np.float32), 0.25 * self.glow)
         if self.glow == 0:                            # a soft printed shadow instead of glow
             m = cv2.resize(np.maximum(ca, self.cov * 0.5), (270, 480), interpolation=cv2.INTER_AREA)
             m = cv2.GaussianBlur(m, (0, 0), 2.2)
@@ -593,18 +616,39 @@ class Scene:
         arc(self.core, self.ca, self.gl, m[0], m[1], CX + s["c"][0], CY + s["c"][1], w["R"] * sc, mid, (TAU - 2 * half) * max(grow, 0.001), w["hw"],
             self.col(k, si), al, self.glow, 0.55 if self.glow else 0.0, fl, n, self.ball, 0.0 if self.glow else w["hw"] * 0.33, self.look)
 
+    def fills(self, t):
+        """the inside of every shape that is still there"""
+        np.copyto(self.base, self.bg); T, C = self.T, self.C
+        mid = self.bg[CY, CX]
+        for si, s in enumerate(self.sys):
+            K = len(s["walls"]); cx, cy = CX + s["c"][0], CY + s["c"][1]
+            for k in range(K - 1, -1, -1):
+                w = s["walls"][k]; tr, z, al = t, 1.0, 1.0
+                if t >= T + 0.55:
+                    g = min(max((t - (T + 0.6 + 0.05 * k * 7 / max(K, 7))) / 0.5, 0), 1); g = 1 - (1 - g) ** 3
+                    tr, z, al = t - C, 0.86 + 0.14 * g, smooth(g * 1.6)
+                elif t >= w["T"]:
+                    u = (t - w["T"]) / 0.20; z, al = 1 + 0.10 * u, 1 - smooth(u)
+                if al <= 0:
+                    continue
+                f = (k + 1) / K
+                q = (0.06 + 0.62 * f) if self.glow == 0 else (0.07 + 0.27 * f)
+                c = (mid + (self.col(k, si) - mid) * q).astype(np.float32)
+                poly_fill(self.base, cx, cy, w["R"] * z, w["n"], w["a"] + w["w"] * (tr - w["T"]), c, al)
+        return self.base
+
     def wall_poly(self, s, si, k, w, tr, grow, sc):
         n, R = w["n"], w["R"] * sc * (0.86 + 0.14 * grow); a0 = w["a"] + w["w"] * (tr - w["T"]); step = TAU / n
-        L = R * math.tan(math.pi / n) - w["hw"] * 1.75; col = self.col(k, si); cx, cy = CX + s["c"][0], CY + s["c"][1]
+        L0 = R * math.tan(math.pi / n); col = self.col(k, si); cx, cy = CX + s["c"][0], CY + s["c"][1]
         base = self.bg[CY, CX]
         for j in range(n):
             ts = [h[0] for h in s["hits"] if h[3] == k and h[6] == j and h[0] <= tr]
             on = smooth((tr - ts[0]) / 0.07) if ts else 0.0
             fr = math.exp(-(tr - ts[-1]) / 0.11) if ts else 0.0
             push = 9.0 * math.exp(-(tr - ts[-1]) / 0.085) * math.cos(TAU * 6.5 * (tr - ts[-1])) if ts else 0.0
-            f = a0 + j * step; nx, ny = math.cos(f), math.sin(f); r = R + push
-            q = 0.42 if self.glow else 0.46
-            c = (base + (col - base) * (q + (1 - q) * on)).astype(np.float32)
+            f = a0 + j * step; nx, ny = math.cos(f), math.sin(f); r = R + push; L = L0 - w["hw"] * (0.35 + 1.4 * on)
+            off = base + (col - base) * 0.66 if self.glow else base * 0.15 + 0.85      # not lit yet: dim, on paper white
+            c = (off + (col - off) * on).astype(np.float32)
             c = (c + (1 - c) * 0.7 * fr).astype(np.float32) if self.glow else (c + (self.ball - c) * 0.35 * fr).astype(np.float32)
             capsule(self.core, self.ca, self.gl, cx + r * nx - L * ny, cy + r * ny + L * nx, cx + r * nx + L * ny, cy + r * ny - L * nx,
                     w["hw"] * (0.52 + 0.55 * on + 0.35 * fr), c, smooth(grow * 1.6), self.glow * on * (1 + 1.5 * fr), 0.5 * on if self.glow else 0.0, 90.0)
@@ -634,7 +678,8 @@ class Scene:
                     self.th.append((h1[0], h2[0], h1[1] * k_edge, h1[2] * k_edge, h2[1] * z, h2[2] * z, self.cols[(ph(h1[0]) + 3 * b * (len(self.cuts) < 4)) % len(self.cols)]))
             self.th.sort(key=lambda q: q[1])
         old = 1 - smooth((t - 0.35) / 2.1)               # the star of the last round fades while the new one starts
-        wave = (t - T) / 1.1                             # after the last note a light runs through all threads once
+        wave = (t - T) / max(C - T - 0.75, 1.1)          # after the last note a light runs through all threads once
+        spin = lambda x: 0.075 * x * x / (x + 0.5) if x > 0 else 0.0          # and the finished star slowly turns away
         n = len(self.th)
         for i, (t1, t2, x1, y1, x2, y2, c) in enumerate(self.th):
             for tq, al in ((t, 1.0), (t + C, old)):
@@ -642,11 +687,12 @@ class Scene:
                     continue
                 if tq >= C and tq is t:
                     continue
-                age = tq - t2; u = min(age / 0.08, 1.0)
+                age = tq - t2; u = min(age / 0.08, 1.0); a = spin(tq - T); ca, sa = math.cos(a), math.sin(a)
                 fresh = math.exp(-age / 0.25)
                 if 0 <= wave < 1.3:
                     fresh = max(fresh, 0.9 * math.exp(-((wave * 1.15 - i / n) / 0.07) ** 2))
-                capsule(self.core, self.ca, self.gl, CX + x1, CY + y1, CX + x1 + (x2 - x1) * u, CY + y1 + (y2 - y1) * u, 1.9 + 0.8 * fresh, c, 0.88 * al,
+                xu, yu = x1 + (x2 - x1) * u, y1 + (y2 - y1) * u
+                capsule(self.core, self.ca, self.gl, CX + x1 * ca - y1 * sa, CY + x1 * sa + y1 * ca, CX + xu * ca - yu * sa, CY + xu * sa + yu * ca, 1.9 + 0.8 * fresh, c, 0.88 * al,
                         self.glow * al * (0.20 + 0.7 * fresh), 0.0, 20.0)
 
 

@@ -1,18 +1,17 @@
 {
  "slug": "ring-010-minuet-duet",
- "title": "The Left Hand and the Right Hand",
- "caption": "The top ball plays the melody, the bottom ball plays the bass. They finish on the same note.\nTune: Minuet in G by Petzold, long thought to be by Bach.",
- "tags": "#satisfying #minuet #bach #piano",
+ "title": "Left Hand Below, Right Hand Above",
+ "caption": "The top ball plays the melody and the bottom one plays the bass. They land the last note together.\nTune: Minuet in G by Petzold. For a long time people thought Bach wrote it.",
+ "tags": "#satisfying #minuet #piano #bach",
  "mechanic": "duet",
  "melody": "minuet",
  "palette": "mint",
- "instrument": "zvonky",
+ "instrument": "klavir",
  "seed": 1,
  "opts": {},
  "score": {
   "maxgap": 0.62
  },
- "instrument2": "klavir",
  "plan": {
   "C": 25.2333,
   "T": 23.1394,

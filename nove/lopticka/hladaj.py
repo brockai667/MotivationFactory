@@ -166,6 +166,11 @@ def circles(et, ek, er, rbe, brkT, R, hw, gA, gW, gH, tOpen, P0, V0, hasV0, t0, 
                             continue
                     ok = False
                     break
+                if ok and kind not in (1, 2):          # a wall that another ball breaks during this flight: not beyond it a moment too early
+                    for kk in range(k):
+                        u = brkT[kk] - tp - 0.002
+                        if 0 < u < d and math.hypot(px + vx * u, py + vy * u + 0.5 * g * u * u) > R[kk] - hw - rb + 0.6:
+                            ok = False
                 if not ok:
                     continue
                 cc = c0 + pen + 0.25 * np.random.random()

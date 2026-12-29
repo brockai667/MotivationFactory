@@ -187,8 +187,10 @@ def heard(path, events, C):
     ok, miss = 0, []
     main = [e for e in ev if not e[3]]
     for t, m, v, soft in main:
+        same = {e[1] + q for e in events if abs(e[0] - t) < 0.04 and e[1] != m for q in (0, 12, 19, 24)}
         a, b = spec(t + 0.004), spec(t - N / SR - 0.004)
-        sal = np.array([amp(a, hz(c)) - 0.75 * amp(b, hz(c)) + 0.25 * (amp(a, 2 * hz(c)) - 0.75 * amp(b, 2 * hz(c))) for c in cand])
+        sal = np.array([amp(a, hz(c)) - 0.75 * amp(b, hz(c)) + 0.25 * (amp(a, 2 * hz(c)) - 0.75 * amp(b, 2 * hz(c)))
+                        if c == m or c not in same else -1.0 for c in cand])
         k = int(np.argmax(sal)); mine = sal[int(m - cand[0])]
         if mine >= 0.55 * sal[k] and mine > 0:
             ok += 1

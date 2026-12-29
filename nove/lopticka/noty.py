@@ -82,13 +82,17 @@ tune("greensleeves", "Greensleeves", "an old English tune", "A", 6, .272, up=1, 
  | / C5*2 D5 E5*1.5 F#5*.5 E5 | D5*2 B4 G4*1.5 A4*.5 B4 | / C5*1.5 B4*.5 A4 G#4*1.5 F#4*.5 G#4 | A4*6
  | / G5*3 G5*1.5 F#5*.5 E5 | D5*2 B4 G4*1.5 A4*.5 B4 | / C5*2 A4 A4*1.5 G#4*.5 A4 | B4*2 G#4 E4*3
  | / G5*3 G5*1.5 F#5*.5 E5 | D5*2 B4 G4*1.5 A4*.5 B4 | / C5*1.5 B4*.5 A4 G#4*1.5 F#4*.5 G#4 | A4""",
-     ch="Am|Am|G|Am|E|Am|G|Am E|Am|C|G|Am|E|C|G|Am E|Am")
+     ch="Am|Am|G|Am|E|Am|G|Am E|Am|C|G|Am|E|C|G|Am E|Am",
+     low=""" r | A2*2 E3 A3*2 E3 | G2*2 D3 G3*2 D3 | A2*2 E3 A3*2 C4 | B3*2 G#3 E3*2 B2 | A2*2 E3 A3*2 E3 | G2*2 D3 G3*2 D3 | A2*2 E3 E3*2 B2
+ | A2*2 E3 A3*2 B3 | C4*2 G3 E3*2 G3 | G2*2 D3 G3*2 D3 | A2*2 E3 A3*2 C4 | B3*2 G#3 E3*2 B2 | C3*2 G3 E3*2 G3 | G2*2 D3 G3*2 D3 | A2*2 E3 E3*2 B2 | A2""")
 
 tune("lullaby", "Lullaby", "Johannes Brahms", "C", 3, .52, up=1, tail=4.5, grid=.5, mel="""
  E4*.5 E4*.5 | / G4*1.5 E4*.5 E4 | G4*2 E4*.5 G4*.5 | C5 B4*1.5 A4*.5 | A4 G4 D4*.5 E4*.5 | / F4 D4 D4*.5 E4*.5 | F4*2 D4*.5 F4*.5
  | B4*.5 A4*.5 G4 B4 | C5*2 C4*.5 C4*.5 | / C5*2 A4*.5 F4*.5 | G4*2 E4*.5 C4*.5 | F4 G4 A4 | G4*2 C4*.5 C4*.5
  | / C5*2 A4*.5 F4*.5 | G4*2 E4*.5 C4*.5 | F4 E4 D4 | C4""",
-     ch="C|C|C|C|C G7|G7|G7|G7|C|F|C|G7|C|F|C|G7|C")
+     ch="C|C|C|C|C G7|G7|G7|G7|C|F|C|G7|C|F|C|G7|C",
+     low=""" r | C3 G3 E3 | C3 G3 E3 | C3 G3 E3 | C3 E3 G2 | G2 D3 F3 | G2 D3 F3 | G2 D3 F3 | C3 G3 E3 | F3 C4 A3 | C3 G3 E3 | G2 D3 F3 | C3 G3 E3
+ | F3 C4 A3 | C3 G3 E3 | G2 D3 F3 | C3""")
 
 tune("swan", "Swan Lake", "Pyotr Tchaikovsky", "A", 8, .262, tail=10, minor=True, mel="""
  E5*4 A4 B4 C5 D5 | E5*3 C5 E5*3 C5 | / E5*3 A4 C5 A4 F4 C5 | A4*5 D5 C5 B4 | / E5*4 A4 B4 C5 D5 | E5*3 C5 E5*3 C5
@@ -239,7 +243,9 @@ tune("canon", "Canon in D", "Johann Pachelbel", "D", 4, .545, tail=4, grid=.5, m
  | / F#5*.5 D5*.25 E5*.25 F#5*.5 F#4*.25 G4*.25 A4*.25 B4*.25 A4*.25 G4*.25 A4*.25 F#4*.25 G4*.25 A4*.25
  | / G4*.5 B4*.25 A4*.25 G4*.5 F#4*.25 E4*.25 F#4*.25 E4*.25 D4*.25 E4*.25 F#4*.25 G4*.25 A4*.25 B4*.25
  | G4*.5 B4*.25 A4*.25 B4*.5 C#5*.25 D5*.25 A4*.25 B4*.25 C#5*.25 D5*.25 E5*.25 F#5*.25 G5*.25 A5*.25 | D5""",
-     ch="D A Bm F#m|G D G A|D A Bm F#m|G D G A|D A Bm F#m|G D G A|D A Bm F#m|G D G A|D A Bm F#m|G D G A|D A Bm F#m|G D G A|D")
+     ch="D A Bm F#m|G D G A|D A Bm F#m|G D G A|D A Bm F#m|G D G A|D A Bm F#m|G D G A|D A Bm F#m|G D G A|D A Bm F#m|G D G A|D",
+     low=""" D4 A3 B3 F#3 | G3 D3 G3 A3 | D4 A3 B3 F#3 | G3 D3 G3 A3 | D4 A3 B3 F#3 | G3 D3 G3 A3 | D4 A3 B3 F#3 | G3 D3 G3 A3
+ | D4 A3 B3 F#3 | G3 D3 G3 A3 | D4 A3 B3 F#3 | G3 D3 G3 A3 | D3""")
 
 tune("nacht", "Eine kleine Nachtmusik", "Wolfgang Amadeus Mozart", "C", 8, .24, tail=8, tr=-5, mel="""
  C5*3 G4 C5*3 G4 | C5 G4 C5 E5 G5*4 | / F5*3 D5 F5*3 D5 | F5 D5 B4 D5 G4*4 | / C5*2 C5*3 E5 D5 C5 | B4*2 B4*3 D5 F5 B4 | / D5 C5 C5*3 E5 D5 C5
@@ -374,7 +380,7 @@ def _voice(key, text, bar, up, n_bars):
 class Score:
     """the tune in seconds: notes[i] = dict(t, m, d, soft, orn, v) in time order; C = length of the loop"""
 
-    def __init__(self, key, u=None, h0=0.2, fps=30, octave=0, voices=1, maxgap=None, semis=0):
+    def __init__(self, key, u=None, h0=0.2, fps=30, octave=0, voices=1, maxgap=None, semis=0, quick=None):
         s = T[key]
         self.key, self.title, self.by = key, s["title"], s["by"]
         u = u or s["u"]
@@ -424,11 +430,28 @@ class Score:
         self.u = u * k
         self.notes = [dict(t=self.at(o), m=m, d=max(self.at(o + d) - self.at(o), 0.05), soft=soft, orn=orn, v=v, o=o)
                       for o, m, d, soft, orn, v in notes]
+        if quick:
+            self._quick(quick, marks, s["bar"], s["up"])
         self.marks = [self.at(x) for x in marks if x > 0]
         self.bars = [self.at(s["up"] + i * s["bar"]) for i in range(nb)]
         self.chords = [(self.at(o), r, kd) for o, r, kd in ch]
         self.T = self.at(last[0])
         self.end_m = last[1] + tr
+
+    def _quick(self, quick, marks, bar, up):
+        """two notes too close for one ball: the shorter (or weaker) one is still heard, but gets no bounce of its own"""
+        def weight(n):
+            x = (n["o"] - up) % bar
+            return next((w for w, q in enumerate((bar, bar / 2, bar / 4, 2, 1)) if abs(x / q - round(x / q)) < 1e-6), 5)
+        for v in {n["v"] for n in self.notes}:
+            while True:
+                seq = [n for n in self.notes if n["v"] == v and not n["orn"]]
+                pair = next(((a, b) for a, b in zip(seq, seq[1:]) if b["t"] - a["t"] < quick - 1e-6), None)
+                if not pair:
+                    break
+                a, b = pair
+                keep_b = b is seq[-1] or b["o"] in marks or (a["d"] < b["d"] - 1e-6) or (abs(a["d"] - b["d"]) < 1e-6 and weight(a) > weight(b))
+                (a if keep_b else b)["orn"] = True
 
     def _chord_u(self, o):
         c = self._ch[0]

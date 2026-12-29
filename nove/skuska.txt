@@ -1,2 +1,9 @@
-ring-005-lullaby-shapes
-ring-009-mountain-king-grow
+ring-006-can-can-split
+ring-007-jesu-threads
+ring-008-alouette-bricks
+ring-009-great-gate-grow
+ring-010-minuet-duet
+ring-011-blue-danube
+ring-012-swan-lake-hexagons
+ring-047-mozart-forty-split
+ring-050-invention-duet

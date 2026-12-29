@@ -127,7 +127,7 @@ def main():
         run("ffmpeg", "-v", "error", "-y", "-ss", str(ep.get("cover", 0)), "-i", mp4, "-frames:v", "1", "-update", "1", "-vf", "scale=out_color_matrix=bt601:out_range=pc",
             "-q:v", "2", out / f"{a.slug}.jpg")
         run("ffmpeg", "-v", "error", "-y", "-i", mp4, "-frames:v", "1", "-update", "1",
-            "-vf", f"fps={32 / ep['plan']['C']:.6f}:round=down,scale=240:-2:out_color_matrix=bt601:out_range=pc,tile=8x4:padding=4", "-q:v", "3", out / f"{a.slug}-prehlad.jpg")
+            "-vf", f"fps={32 / ep['plan']['C']:.6f},scale=240:-2:out_color_matrix=bt601:out_range=pc,tile=8x4:padding=4", "-q:v", "3", out / f"{a.slug}-prehlad.jpg")
         (out / f"{a.slug}-stopa.txt").write_text(kontrola.fingerprint(ep) + "\n", encoding="utf-8", newline="\n")
         for r in limits(mp4):
             row(*r)

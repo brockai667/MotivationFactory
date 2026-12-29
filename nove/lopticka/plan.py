@@ -20,7 +20,7 @@ def r2(x): return round(float(x), 2)
 
 
 # ------------------------------------------------------------------ which notes break a wall
-def choose_breaks(h, sc, K, w=None, need=None, first=(0.7, 4.2), wait=(1.5, 5.3), last=6.4):
+def choose_breaks(h, sc, K, w=None, need=None, first=(0.7, 4.2), wait=(1.5, 5.3), last=6.4, most=None):
     """indices of the notes on which walls 0..K-2 break (wall K-1 breaks on the last note): even steps, phrase starts first"""
     n = len(h); T = h[-1]; t00 = h[0] - 0.2          # a voice that enters later starts its own clock
     w = np.array(w or [0.7] + [1.0] * (K - 1), float)
@@ -28,7 +28,7 @@ def choose_breaks(h, sc, K, w=None, need=None, first=(0.7, 4.2), wait=(1.5, 5.3)
     marks, bars = np.array(sc.marks or [-9]), np.array(sc.bars)
     pos = np.array([0 if abs(marks - t).min() < 0.02 else (0.5 if abs(bars - t).min() < 0.02 else 2.0) for t in h])
     pos += np.array([0.0] + [1.2 if b - a < 0.17 else 0.0 for a, b in zip(h, h[1:])])
-    need = need or [2] * K
+    need = need or [2] * K; most = most or [9999] * K
     INF = 1e9
     best = {(-1, -1): (0.0, None)}
     layers = [{-1: (0.0, None)}]
@@ -38,7 +38,7 @@ def choose_breaks(h, sc, K, w=None, need=None, first=(0.7, 4.2), wait=(1.5, 5.3)
             for p, (c, _) in layers[-1].items():
                 tp = h[p] if p >= 0 else t00
                 d = h[i] - tp
-                if i - p < need[k] or i <= p:
+                if i - p < need[k] or i - p > most[k] or i <= p:
                     continue
                 lo, hi = first if k == 0 else wait
                 if not lo <= d <= hi:
@@ -48,7 +48,7 @@ def choose_breaks(h, sc, K, w=None, need=None, first=(0.7, 4.2), wait=(1.5, 5.3)
                     cur[i] = (cc, p)
         layers.append(cur)
     end = min(((c + ((T - h[i] - seg[K - 1]) / 0.8) ** 2, i) for i, (c, _) in layers[-1].items()
-               if n - 1 - i >= need[K - 1] and T - h[i] <= last), default=None)
+               if need[K - 1] <= n - 1 - i <= most[K - 1] and T - h[i] <= last), default=None)
     if end is None:
         raise ValueError("no way to place the breaks")
     out = [end[1]]
@@ -183,7 +183,8 @@ def ring_system(h, idx, sc, o, seed, start=1, maxb=1, g=900.0, lead=0.3):
             d["parent"] = (b["born"][0], b["born"][1])
         balls.append(d)
     c, a, w, res = solve_rings(balls, brkT, R, hw, br, gH, g, seed, v=o.get("v", 1000), vmax=o.get("vmax", 1750),
-                               tries=o.get("tries", 24), polish=o.get("polish", 36))
+                               tries=o.get("tries", 24), polish=o.get("polish", 36),
+                               wrange=o.get("turn") or {"beads": (0.09, 0.25), "dashes": (0.20, 0.50)}.get(o.get("look"), (0.4, 1.0)))     # beads that turn fast would flicker
     T = h[-1]; out = []; hits = []
     for q, (b, d, pos) in enumerate(zip(bl, balls, res)):
         P0 = d["P0"] if "P0" in d else res[d["parent"][0]][d["parent"][1]]
@@ -220,7 +221,7 @@ def plan_duet(sc, o, seed):
     for v, cy in enumerate(o.get("cy", (-340, 340))):
         h, ix = hits_of(sc, v)
         q = dict(rings=6, r0=104, r1=300, hw=6.5, br=16.0, gap=28, v=760, vmax=1500); q.update(o); q.update(o.get(f"o{v}", {}))
-        out.append(dict(c=[0, cy], **ring_system(h, ix, sc, q, seed + 1000 * v, maxb=q.get("balls", 1), lead=o.get("lead", 0.3), g=o.get("g", 800))))
+        out.append(dict(c=[0, cy], **ring_system(h, ix, sc, q, seed + 1000 * v, start=q.get("start", 1), maxb=q.get("balls", 1), lead=o.get("lead", 0.3), g=o.get("g", 800))))
     return dict(g=o.get("g", 800), sys=out)
 
 
@@ -374,9 +375,12 @@ def plan_shapes(sc, o, seed):
 
 def plan_bricks(sc, o, seed):
     h, ix = hits_of(sc)
-    R = np.array(o.get("R", [176, 254, 332, 410, 484]), float); nb = np.array(o.get("n", [10, 14, 18, 22, 26])); K = len(R)
+    R = np.array(o.get("R", [176, 254, 332, 410, 484]), float); K = len(R)
+    size = min(115.0, TAU * R.sum() / (len(h) / 0.58))              # more notes = smaller bricks, about 58 % are knocked out one by one
+    nb = np.round(TAU * R / size).astype(int)
     hw = o.get("hw", 18.0); br = o.get("br", 19.0); g = o.get("g", 800.0); lead = o.get("lead", 0.3)
-    brk = choose_breaks(h, sc, K, need=[3] * K, w=o.get("w", [0.8] + [1.0] * (K - 1)), first=(1.0, 6), wait=(1.6, 6.4), last=6.8)
+    brk = choose_breaks(h, sc, K, need=[3] * K, w=o.get("w", [float(x) + 6 for x in nb]), first=(1.0, 6), wait=(1.6, 6.6), last=7.0,
+                        most=[int(0.75 * x) for x in nb])
     brkT = np.array([h[i] for i in brk] + [h[-1]]); bi = {i: k for k, i in enumerate(brk)}
     n = len(h); ek = np.zeros(n, int); er = np.zeros(n, int); k = 0
     for i in range(n):
@@ -416,9 +420,9 @@ def plan_bricks(sc, o, seed):
 def plan_grow(sc, o, seed):
     """the ball gets bigger with every bounce until the ring cannot hold it"""
     h, ix = hits_of(sc)
-    R = np.array(o.get("R", [168, 318, 482]), float); K = len(R); hw = o.get("hw", 9.0); g = o.get("g", 420.0); lead = o.get("lead", 0.3)
+    R = np.array(o.get("R", [160, 312, 480]), float); K = len(R); hw = o.get("hw", 11.0); g = o.get("g", 420.0); lead = o.get("lead", 0.3)
     room = o.get("room", [22, 30, 40])               # what is left between ball and ring just before the ring bursts
-    r0 = o.get("br", 20.0)
+    r0 = o.get("br", 27.0)
     brk = choose_breaks(h, sc, K, w=o.get("w", [0.8, 1.0, 1.1]), need=[6] * K, first=(3, 11), wait=(4, 13), last=12.5)
     brkT = np.array([h[i] for i in brk] + [h[-1]]); bi = {i: k for k, i in enumerate(brk)}
     n = len(h); ek = np.zeros(n, int); er = np.zeros(n, int); rb = np.zeros(n); k = 0
@@ -429,7 +433,7 @@ def plan_grow(sc, o, seed):
         for q, i in enumerate(range(a0, e + 1)):
             er[i] = k
             f = q / max(m - 1, 1)
-            rb[i] = ra + (re - ra) * (0.55 * f + 0.45 * f * f if k == 0 else f)
+            rb[i] = ra + (re - ra) * f
         ek[e] = 3; a0 = e + 1
         ra = re + (R[min(k + 1, K - 1)] - hw - room[min(k + 1, K - 1)] - re) / max(ends[min(k + 1, K - 1)] - e, 1)
     rooms = R[er] - hw - rb
@@ -449,7 +453,8 @@ def plan_grow(sc, o, seed):
     fl.append([r4(h[-1]), r2(pos[-1][0]), r2(pos[-1][1]), 0.0, 0.0])
     hits = [[r4(t), r2(p[0] / max(math.hypot(*p), 1) * (R[er[i]] - hw)), r2(p[1] / max(math.hypot(*p), 1) * (R[er[i]] - hw)), int(er[i]), 0, int(ix[i])]
             for i, (t, p) in enumerate(zip(h, pos))]
-    walls = [dict(R=r2(R[k]), hw=hw, T=r4(brkT[k])) for k in range(K)]
+    s = rng.choice([-1, 1])
+    walls = [dict(R=r2(R[k]), hw=hw, a=r4(rng.uniform(0, TAU)), w=r4(s * (-1) ** k * rng.uniform(0.28, 0.42)), T=r4(brkT[k])) for k in range(K)]
     # the ball is rad[i] big when it meets note i; it swells right after the note before
     return dict(g=g, sys=[dict(c=[0, 0], walls=walls, balls=[dict(r=r0, rad=[r2(x) for x in rb], tg=tg, fl=fl)], hits=hits, cost=round(c / n, 2), mute=[])])
 
