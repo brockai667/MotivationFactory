@@ -338,6 +338,7 @@ class Scene:
         P = PALETTES[ep["palette"]]
         self.C, self.T, self.lead, self.g = p["C"], p["T"], p["lead"], p["g"]
         self.glow = P["glow"]; self.cols = [bgr(c) for c in P["rings"]]; self.ball = bgr(P["ball"]); self.trail = bgr(P["trail"])
+        self.fill = bgr(P["fill"]) if P["fill"] else None
         self.look = LOOKS[o.get("look", "dashes" if self.mech == "grow" else "line")]
         self.sys = p["sys"]; self.cuts = p.get("cuts", [0.0])
         self.notes = notes
@@ -633,7 +634,7 @@ class Scene:
                     continue
                 f = (k + 1) / K
                 q = (0.06 + 0.62 * f) if self.glow == 0 else (0.07 + 0.27 * f)
-                c = (mid + (self.col(k, si) - mid) * q).astype(np.float32)
+                c = (mid + ((self.col(k, si) if self.fill is None else self.fill) - mid) * q).astype(np.float32)
                 poly_fill(self.base, cx, cy, w["R"] * z, w["n"], w["a"] + w["w"] * (tr - w["T"]), c, al)
         return self.base
 

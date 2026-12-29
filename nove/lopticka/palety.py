@@ -1,9 +1,10 @@
 """Colours. glow 0 = flat print with a soft shadow, glow > 0 = light. rings = colours from the inside out.
-bg/lift = background and its lighter middle; "vert" = from top to bottom instead."""
+bg/lift = background and its lighter middle; "vert" = from top to bottom instead.
+fill = colour that tints the inside of the shapes (without it every shape takes the colour of its own ring)."""
 
 
-def P(bg, lift, glow, ball, rings, trail=None, vert=False):
-    return dict(bg=bg, lift=lift, glow=glow, ball=ball, rings=rings.split(), trail=trail or ball, vert=vert)
+def P(bg, lift, glow, ball, rings, trail=None, vert=False, fill=None):
+    return dict(bg=bg, lift=lift, glow=glow, ball=ball, rings=rings.split(), trail=trail or ball, vert=vert, fill=fill)
 
 
 PALETTES = {
@@ -19,7 +20,7 @@ PALETTES = {
     "ice": P("#0B1A2B", "#1D3C58", 0.7, "#FFFFFF", "#FFFFFF #DDF4FF #B0E3FF #7FCBFF #56B0FF #4593F0 #6A83F0"),
     "gold": P("#0D0A06", "#261C0E", 0.75, "#FFFDF5", "#FFF3CF #FFE29A #F9CB64 #EDB23C #D99828 #C07F22 #F2D28C"),
     "neon": P("#12062B", "#2A1160", 1.05, "#FFFFFF", "#FF2FB9 #00E5FF #FF2FB9 #00E5FF #FF2FB9 #00E5FF #FF2FB9"),
-    "royal": P("#0B1C5A", "#17369A", 0.25, "#FFD23F", "#FFFFFF #FFD23F #FFFFFF #FFD23F #FFFFFF #FFD23F #FFFFFF"),
+    "royal": P("#0B1C5A", "#17369A", 0.25, "#FFD23F", "#FFFFFF #FFD23F #FFFFFF #FFD23F #FFFFFF #FFD23F #FFFFFF", fill="#FFFFFF"),   # gold mixed into blue would be grey
     "cherry": P("#4E0216", "#7A0C28", 0.3, "#FFFFFF", "#FFFFFF #FFD9DF #FFB3BF #FF8DA1 #FFD9DF #FFFFFF #FFB3BF"),
     "forest": P("#10211A", "#21422F", 0.4, "#FFF8E7", "#FFE9B0 #F6C453 #E98A3A #D6533C #9CC069 #5DA271 #3F8F8A"),
     "violet": P("#170B33", "#35176B", 0.8, "#FFFFFF", "#FFE3FF #FBB1FF #E67DFF #BC68FF #8F6BFF #6B86FF #5CB6FF"),

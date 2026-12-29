@@ -52,7 +52,7 @@ EPISODES = [
     E(17, "toreador-rings", "rings", "toreador", "coral", "struna", "Six Walls and a Ball With No Fear",
       "It hits and hits until the gap comes around.\nTune: Toreador Song from Carmen by Bizet.",
       "#satisfying #carmen #bizet", opts={"rings": 6, "hw": 12, "br": 27}, score={"quick": 0.17, "semis": 5, "maxgap": 1.1}),
-    E(18, "lullaby-squares", "shapes", "lullaby", "night", "hracia", "Four Squares Before It Can Sleep",
+    E(18, "lullaby-squares", "shapes", "lullaby", "violet", "hracia", "Four Squares Before It Can Sleep",
       "Slow down and watch every side light up.\nTune: Lullaby by Brahms, on a music box.",
       "#satisfying #lullaby #brahms #calm", opts={"set": "squares"}, score={"semis": 3}),
     E(19, "turkish-march-split", "split", "turkish", "teal", "marimba", "Two Balls Go In, Four Come Out",
