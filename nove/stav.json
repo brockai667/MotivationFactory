@@ -17,9 +17,11 @@
    "sluzby": {
     "instagram": "6b32d0b2342c77b88154cd7d"
    },
-   "pokusy": {},
+   "pokusy": {
+    "youtube": 1
+   },
    "chyby": {
-    "youtube": "You have already scheduled the maximum number of posts YouTube allows in a day (1). Please consider scheduling this post for another day."
+    "youtube": "Automatic publishing to YouTube is not available on the Free plan right now. Use notification scheduling (Notify Me) instead, or upgrade your plan."
    }
   },
   {
