@@ -121,7 +121,7 @@ EPISODES = [
     E(40, "badinerie-split", "split", "badinerie", "ink", "kalimba", "Two Red Balls, Then Three, Then Four",
       "The tune is too quick for two, so the rings let more of them out.\nTune: Badinerie by Bach.",
       "#satisfying #bach #kalimba", opts={"start": 2}),
-    E(41, "rigoletto-shapes", "shapes", "donna", "sunset", "struna", "From Four Sides to Eight",
+    E(41, "rigoletto-shapes", "shapes", "donna", "lavender", "struna", "From Four Sides to Eight",
       "Each new shape has one side more, and the ball has to find them all.\nTune: La donna è mobile from Rigoletto by Verdi.",
       "#satisfying #verdi #rigoletto", opts={"set": "steps"}, score={"quick": 0.17}),
     E(42, "amazing-grace", "rings", "amazing", "aurora", "hracia", "Take Your Time, Little Ball",
