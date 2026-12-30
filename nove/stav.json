@@ -1,6 +1,5 @@
 {
  "fronta": [
-  "ring-003-string-art",
   "ring-004-auld-lang-syne",
   "ring-005-twinkle-shapes",
   "ring-006-can-can-split",
@@ -33,6 +32,20 @@
    "sluzby": {
     "youtube": "6b336d0b13c76ae0622ec5fc",
     "instagram": "6b336d0b7cf40506c889490b"
+   },
+   "chyby": {},
+   "pokusy": {}
+  },
+  {
+   "slug": "ring-003-string-art",
+   "den": "2026-12-31",
+   "due": "2026-12-31T09:23:00+01:00",
+   "titulok": "It Draws Until It Gets Out",
+   "popis": "Every bounce pulls a new thread until a gap opens.\nTune: In the Hall of the Mountain King by Grieg.\n#satisfying #stringart #grieg",
+   "video": "https://github.com/brockai667/MotivationFactory/releases/download/media/ring-003-string-art.mp4",
+   "sluzby": {
+    "youtube": "yt:MZV6djTUs2g",
+    "instagram": "6b34b8a057756705bfa91bc5"
    },
    "chyby": {},
    "pokusy": {}
