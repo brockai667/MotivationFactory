@@ -1,9 +1,9 @@
 {
  "fronta": [
-  "ring-004-auld-lang-syne",
   "ring-005-twinkle-shapes",
   "ring-006-can-can-split",
-  "ring-007-jesu-threads"
+  "ring-007-jesu-threads",
+  "ring-008-alouette-bricks"
  ],
  "vydane": [
   {
@@ -46,6 +46,20 @@
    "sluzby": {
     "youtube": "yt:MZV6djTUs2g",
     "instagram": "6b34b8a057756705bfa91bc5"
+   },
+   "chyby": {},
+   "pokusy": {}
+  },
+  {
+   "slug": "ring-004-auld-lang-syne",
+   "den": "2027-01-01",
+   "due": "2027-01-01T09:24:00+01:00",
+   "titulok": "Seven Gold Rings, One Way Out",
+   "popis": "The ball needs one gap in every ring. Each bounce plays the next note.\nTune: Auld Lang Syne, an old Scottish song.\n#satisfying #auldlangsyne #music",
+   "video": "https://github.com/brockai667/MotivationFactory/releases/download/media/ring-004-auld-lang-syne.mp4",
+   "sluzby": {
+    "youtube": "yt:gLQdYMTk05M",
+    "instagram": "6b360ad8897ea29066f21b8c"
    },
    "chyby": {},
    "pokusy": {}
