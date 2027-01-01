@@ -1,9 +1,9 @@
 {
  "fronta": [
-  "ring-005-twinkle-shapes",
   "ring-006-can-can-split",
   "ring-007-jesu-threads",
-  "ring-008-alouette-bricks"
+  "ring-008-alouette-bricks",
+  "ring-009-great-gate-grow"
  ],
  "vydane": [
   {
@@ -60,6 +60,20 @@
    "sluzby": {
     "youtube": "yt:gLQdYMTk05M",
     "instagram": "6b360ad8897ea29066f21b8c"
+   },
+   "chyby": {},
+   "pokusy": {}
+  },
+  {
+   "slug": "ring-005-twinkle-shapes",
+   "den": "2027-01-02",
+   "due": "2027-01-02T09:26:00+01:00",
+   "titulok": "Every Side Has to Light Up First",
+   "popis": "A shape only opens when the ball has touched all of its sides.\nTune: Twinkle, Twinkle, Little Star, an old French melody.\n#satisfying #twinkletwinkle #musicbox",
+   "video": "https://github.com/brockai667/MotivationFactory/releases/download/media/ring-005-twinkle-shapes.mp4",
+   "sluzby": {
+    "youtube": "yt:Ep-ck0Rqew0",
+    "instagram": "6b3760ce85d68a419c173d90"
    },
    "chyby": {},
    "pokusy": {}
