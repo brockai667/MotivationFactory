@@ -1,9 +1,9 @@
 {
  "fronta": [
-  "ring-006-can-can-split",
   "ring-007-jesu-threads",
   "ring-008-alouette-bricks",
-  "ring-009-great-gate-grow"
+  "ring-009-great-gate-grow",
+  "ring-010-minuet-duet"
  ],
  "vydane": [
   {
@@ -74,6 +74,20 @@
    "sluzby": {
     "youtube": "yt:Ep-ck0Rqew0",
     "instagram": "6b3760ce85d68a419c173d90"
+   },
+   "chyby": {},
+   "pokusy": {}
+  },
+  {
+   "slug": "ring-006-can-can-split",
+   "den": "2027-01-03",
+   "due": "2027-01-03T09:08:00+01:00",
+   "titulok": "Every Ring Sets One More Ball Free",
+   "popis": "Break a ring, get another ball. By the end four of them play the tune together.\nTune: Can-Can by Offenbach.\n#satisfying #cancan #marimba",
+   "video": "https://github.com/brockai667/MotivationFactory/releases/download/media/ring-006-can-can-split.mp4",
+   "sluzby": {
+    "youtube": "yt:PLSG4kpd1i8",
+    "instagram": "6b38aacd392b2fb2d3253f7f"
    },
    "chyby": {},
    "pokusy": {}
